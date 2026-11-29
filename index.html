@@ -581,9 +581,6 @@
     .fullscreen.active {
       display: flex;
     }
-    .fullscreen .fullscreen-theme-btn {
-      display: none !important;
-    }
     .fullscreen-image-container {
       flex: 1;
       min-height: 0;
@@ -829,22 +826,6 @@
       100% { opacity: 0; }
     }
 
-    /* Theme toggle 按鈕（與下載/關閉同區） */
-    .header-btn {
-      font-size: 0.9rem;
-      opacity: 0.7;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 4px 8px;
-      color: inherit;
-      line-height: 1;
-      transition: opacity 0.15s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .header-btn:hover {
-      opacity: 1;
-    }
     /* R-18 filter：viewer-side toggle；未點亮灰框灰字、點亮紅框紅字、無底色；約 70% 大小、字緊貼外框；固定寬度避免點擊前後位移 */
     .top-bar-actions {
       display: flex;
@@ -905,22 +886,6 @@
     }
     .top-bar .top-bar-actions {
       flex-shrink: 0;
-    }
-    .fullscreen-theme-btn {
-      position: absolute;
-      top: 1rem;
-      right: 3.25rem;
-      z-index: 3;
-      color: #ccc;
-    }
-    .fullscreen-theme-btn:hover {
-      color: #fff;
-    }
-    body.dark .fullscreen-theme-btn {
-      color: #888;
-    }
-    body.dark .fullscreen-theme-btn:hover {
-      color: #ddd;
     }
 
     /* Dark mode */
@@ -1070,9 +1035,38 @@
       z-index: 50;
       pointer-events: none;
     }
+    /* ══ 右上燈泡列 = rec.ooo 共享頂部工具欄 (https://rec.ooo/dungeons/rail.js; 規格 rec-kit 頂部工具欄模組 + 燈泡按鈕模組) ══
+       主筆 2026-10-04「右上角加燈泡按鈕list, 電台, 模組, 加入rec-rec生態」; 11-30「右上角安裝完整的燈泡按鈕模組, 目前的🌕按鈕應該已經並過去」.
+       距右上角 2px, 鈕間 2px, 右對齊往左長. 槽位由 rail.js 排: 🌕🌑(本頁 #theme) / 📻(miniplayer.js) / 🏰 / 🏠(rail.js 補).
+       色照燈泡模組: 熄 #0000ff, 亮 #ff0000; 黑夜只換明度不換色相(#8585ff), 保持態 hover 填充反過來(白底黑字).
+       padding 1px 2px = rec.ooo 登記在案的偏離(rail.js 同一組). 全屏層(z 1000)蓋在它上面, 那裡有自己的 ×. */
+    .tool-rail {
+      position: fixed; z-index: 60;
+      top: calc(2px + env(safe-area-inset-top)); right: calc(2px + env(safe-area-inset-right));
+      display: flex; align-items: center; justify-content: flex-end; gap: 2px;
+      font-size: 10px; line-height: 1; pointer-events: none;
+      --rb-base: #0000ff; --rb-on: #ff0000; --rb-fill: #000; --rb-fill-fg: #fff;
+    }
+    body.dark .tool-rail { --rb-base: #8585ff; --rb-fill: #fff; --rb-fill-fg: #000; }
+    .tool-rail .bulb {
+      box-sizing: border-box; display: inline-block; pointer-events: auto;
+      border: 1px solid var(--rb-base); border-radius: 6px; background: transparent; color: var(--rb-base);
+      font: inherit; font-size: 10px; line-height: 1; padding: 1px 2px; margin: 0;
+      cursor: pointer; text-decoration: none;
+    }
+    .tool-rail .bulb:hover, .tool-rail .bulb:focus-visible, .tool-rail .bulb.is-on { color: var(--rb-on); border-color: var(--rb-on); }
+    .tool-rail .bulb.is-on:hover, .tool-rail .bulb.is-on:focus-visible { background: var(--rb-fill); color: var(--rb-fill-fg); border-color: var(--rb-on); }
+    /* 鉛粉 / 火星 (rec.ooo 的 cursor-dust.js): 氛圍層, 永遠不擋操作 */
+    #dust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; mix-blend-mode: difference; }
+    #ember { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
   </style>
 </head>
 <body>
+<canvas id="dust" data-emit="hover" aria-hidden="true"></canvas>
+<canvas id="ember" aria-hidden="true"></canvas>
+<div class="tool-rail" id="recRail" role="toolbar" aria-label="tools">
+  <button type="button" class="bulb" id="theme" aria-label="dark mode"></button>
+</div>
   <p class="seo-intro" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">死の巣の劇是 Rec 的數位畫庫，收錄多個年份與主題的 fanart、原創與檔案；可按 pack 與 tag 瀏覽，每張作品均有獨立頁面。</p>
   <div id="nestIntroCover" class="nest-intro-cover" aria-hidden="true"></div>
   <canvas id="nestParticleCanvas" aria-hidden="true"></canvas>
@@ -1090,7 +1084,6 @@
           死の巣の劇 <span class="author-flag author-only">(author)</span>
         </h1>
         <div class="top-bar-actions">
-          <button type="button" id="themeToggle" class="header-btn">🌑</button>
         </div>
       </header>
       <div class="gallery-container">
@@ -1114,7 +1107,6 @@
         <button type="button" class="fullscreen-download" id="fullscreenDownload">⏬</button>
       </div>
       <div class="fullscreen-close" id="fullscreenClose">×</div>
-      <button type="button" id="themeToggleFullscreen" class="header-btn fullscreen-theme-btn">🌑</button>
       <div class="fullscreen-metadata" id="fullscreenMetadata"></div>
     </div>
   </div>
@@ -2263,11 +2255,13 @@
     }
     function applyTheme(dark) {
       document.body.classList.toggle('dark', !!dark);
-      const icon = dark ? '🌕' : '🌑';
-      const btn = document.getElementById('themeToggle');
-      const btnFs = document.getElementById('themeToggleFullscreen');
-      if (btn) btn.textContent = icon;
-      if (btnFs) btnFs.textContent = icon;
+      // 🌕 / 🌑 = 右上燈泡列的保持態(燈泡模組): 顯示現在的狀態, 黑夜常亮紅(.is-on), 跟 rec.ooo 同一套
+      const btn = document.getElementById('theme');
+      if (btn) {
+        btn.textContent = dark ? '🌑' : '🌕';
+        btn.classList.toggle('is-on', !!dark);
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      }
 
       // Theme glitch：切換亮暗時讓標題短促斜向抖動
       const titleEl = document.querySelector('.site-title');
@@ -2288,20 +2282,8 @@
     }
     applyTheme(getPreferredTheme() === 'dark');
 
-    const themeToggleBtn = document.getElementById('themeToggle');
-    if (themeToggleBtn) {
-      themeToggleBtn.onclick = function() {
-        toggleTheme();
-      };
-    }
-    const themeToggleFsBtn = document.getElementById('themeToggleFullscreen');
-    if (themeToggleFsBtn) {
-      themeToggleFsBtn.onclick = function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        toggleTheme();
-      };
-    }
+    const themeBtn = document.getElementById('theme');
+    if (themeBtn) themeBtn.onclick = function() { toggleTheme(); };
 
     // R-18 viewer filter：預設隱藏，開啟後顯示；狀態存 localStorage
     const r18Toggle = document.getElementById('r18-toggle');
@@ -2600,5 +2582,11 @@
       }
     });
   </script>
+<!-- rec-rec 生態共用件, 正本住在 rec.ooo (一份, 各子站跨網域載). miniplayer 會從自己的網址倒推 /band/ 的曲目.
+     rail.js = 共享頂部工具欄: 接上 #recRail, 補 🏰 / 🏠, 照槽位表排(📻 晚接上也重排). defer = DOMContentLoaded 前跑, 比 miniplayer 的 init 早. -->
+<script src="https://rec.ooo/dungeons/rail.js" defer></script>
+<script src="https://rec.ooo/cursor-dust.js"></script>
+<script src="https://rec.ooo/miniplayer.js" data-rail="#recRail"></script>
+<script src="https://rec.ooo/rights.js"></script>
 </body>
 </html>
