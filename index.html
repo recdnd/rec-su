@@ -1080,8 +1080,8 @@
     <aside class="left-rail">
       <nav class="pack-list" id="packList"></nav>
       <button type="button" class="left-rec-link author-only" id="exportCropsBtn" style="background:none;border:none;cursor:pointer;margin-top:8px;">/export-crops</button>
-      <a href="https://rec.ooo" class="left-rec-link sovereign-key" title="rec.ooo" target="_blank" rel="noopener" data-text="/[𝓡::主權主鏈]">/[𝓡::主權主鏈]</a>
-      <a href="./rights.html" class="left-rec-link" title="Rights / NASL">/rights</a>
+      <a href="https://rec.ooo" class="left-rec-link sovereign-key" target="_blank" rel="noopener" data-text="/[𝓡::主權主鏈]">/[𝓡::主權主鏈]</a>
+      <a href="./rights.html" class="left-rec-link">/rights</a>
     </aside>
     <main class="center">
       <header class="top-bar">
@@ -1090,7 +1090,7 @@
           死の巣の劇 <span class="author-flag author-only">(author)</span>
         </h1>
         <div class="top-bar-actions">
-          <button type="button" id="themeToggle" class="header-btn" title="深色模式">🌑</button>
+          <button type="button" id="themeToggle" class="header-btn">🌑</button>
         </div>
       </header>
       <div class="gallery-container">
@@ -1110,11 +1110,11 @@
       <div class="fullscreen-image-right" id="fullscreenRight"></div>
       <div class="fullscreen-image-wrap">
         <img id="fullscreenImg" src="" alt="" />
-        <button type="button" class="fullscreen-share" id="fullscreenShare" title="複製連結">🔗</button>
-        <button type="button" class="fullscreen-download" id="fullscreenDownload" title="下載">⏬</button>
+        <button type="button" class="fullscreen-share" id="fullscreenShare">🔗</button>
+        <button type="button" class="fullscreen-download" id="fullscreenDownload">⏬</button>
       </div>
       <div class="fullscreen-close" id="fullscreenClose">×</div>
-      <button type="button" id="themeToggleFullscreen" class="header-btn fullscreen-theme-btn" title="深色模式">🌑</button>
+      <button type="button" id="themeToggleFullscreen" class="header-btn fullscreen-theme-btn">🌑</button>
       <div class="fullscreen-metadata" id="fullscreenMetadata"></div>
     </div>
   </div>
@@ -1510,7 +1510,6 @@
       home.target = '_blank';
       home.rel = 'noopener';
       home.className = 'dock-emblem';
-      home.title = 'rec.ooo';
       home.textContent = '𝓡';
       track.appendChild(home);
       const sorted = [...siteData.packs].sort((a, b) => b.priority - a.priority);
@@ -1525,7 +1524,6 @@
       const rights = document.createElement('a');
       rights.href = './rights.html';
       rights.className = 'dock-item dock-item-rights';
-      rights.title = 'Rights / NASL';
       rights.textContent = 'rights';
       track.appendChild(rights);
     }
