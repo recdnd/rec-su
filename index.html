@@ -1044,6 +1044,8 @@
       position: fixed; z-index: 60;
       top: calc(2px + env(safe-area-inset-top)); right: calc(2px + env(safe-area-inset-right));
       display: flex; align-items: center; justify-content: flex-end; gap: 2px;
+      /* 字型跟 rail.js / rec.ooo 同一組: 頁面的 Courier Prime 行高比例不同, emoji 基線會偏上 1px(11-30 量: 4x 截圖上 8 下 16 device px, rec.ooo 12 / 12) */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       font-size: 10px; line-height: 1; pointer-events: none;
       --rb-base: #0000ff; --rb-on: #ff0000; --rb-fill: #000; --rb-fill-fg: #fff;
     }
